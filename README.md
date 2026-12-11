@@ -43,6 +43,17 @@ bun install
 npm install
 ```
 
+### Environment variables
+
+Copy `.env.example` to `.env.local` and fill in:
+
+| Variable | Purpose |
+|---|---|
+| `VITE_FORMSPREE_ID` | Formspree form id for the contact page. Without it the form doesn't pretend to send; it asks visitors to use WhatsApp or email (pre-filled with their enquiry). |
+| `VITE_SITE_URL` | Public origin of the site (no trailing slash) for absolute `canonical` / `og:url` tags. Defaults to `https://savitrisawmill.lovable.app`. Update `public/sitemap.xml` when this changes. |
+
+Both are inlined into the client bundle at build time, so they must be set where the site is built.
+
 ### Development
 
 To start the development server with hot-module replacement (HMR):
@@ -73,6 +84,14 @@ This project enforces code quality and formatting through ESLint and Prettier.
 
 - Run the linter: `bun run lint`
 - Format the code: `bun run format`
+
+GitHub Actions (`.github/workflows/ci.yml`) installs with `bun install --frozen-lockfile`, then runs lint, a Prettier check and the production build on every push and pull request.
+
+## Before going live
+
+- Confirm the phone and WhatsApp numbers in `src/lib/site-data.ts` (they look like placeholders).
+- The social preview image in `src/routes/__root.tsx` points at a Lovable preview URL that can disappear; host an image in `public/` and point `og:image` / `twitter:image` at it.
+- `src/lib/lovable-error-reporting.ts` sends runtime errors to Lovable; review it if you host elsewhere.
 
 ---
 
