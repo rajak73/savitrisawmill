@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { GALLERY } from "@/lib/site-data";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -18,9 +19,9 @@ export const Route = createFileRoute("/gallery")({
         property: "og:description",
         content: "Inside Savitri Saw Mill — facility, machinery and finished timber.",
       },
-      { property: "og:url", content: "/gallery" },
+      { property: "og:url", content: absoluteUrl("/gallery") },
     ],
-    links: [{ rel: "canonical", href: "/gallery" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/gallery") }],
   }),
   component: Gallery,
 });
