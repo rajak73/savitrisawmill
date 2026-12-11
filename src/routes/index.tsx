@@ -31,6 +31,7 @@ import {
 } from "@/lib/site-data";
 import facility from "@/assets/facility.jpg";
 import worker from "@/assets/worker.jpg";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -47,9 +48,9 @@ export const Route = createFileRoute("/")({
         content:
           "Bulk timber supply, custom cutting and industrial-grade wood processing. Pan-India delivery.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: absoluteUrl("/") },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
   }),
   component: Home,
 });

@@ -5,6 +5,7 @@ import facility from "@/assets/facility.jpg";
 import worker from "@/assets/worker.jpg";
 import logs from "@/assets/logs.jpg";
 import { COMPANY } from "@/lib/site-data";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -17,9 +18,9 @@ export const Route = createFileRoute("/about")({
       },
       { property: "og:title", content: "About Savitri Saw Mill" },
       { property: "og:description", content: "Our story, mission and manufacturing philosophy." },
-      { property: "og:url", content: "/about" },
+      { property: "og:url", content: absoluteUrl("/about") },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/about") }],
   }),
   component: About,
 });
