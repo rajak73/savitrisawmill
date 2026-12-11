@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { COMPANY } from "@/lib/site-data";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -11,10 +12,10 @@ export const Route = createFileRoute("/privacy")({
           "How Savitri Saw Mill collects, uses and protects information submitted through this website.",
       },
       { property: "og:title", content: "Privacy Policy — Savitri Saw Mill" },
-      { property: "og:url", content: "/privacy" },
+      { property: "og:url", content: absoluteUrl("/privacy") },
       { name: "robots", content: "noindex" },
     ],
-    links: [{ rel: "canonical", href: "/privacy" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/privacy") }],
   }),
   component: Privacy,
 });
