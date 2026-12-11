@@ -4,9 +4,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, MapPin, Phone, Clock, Check, MessageCircle, ArrowRight } from "lucide-react";
+import {
+  Mail,
+  MapPin,
+  Phone,
+  Clock,
+  Check,
+  MessageCircle,
+  ArrowRight,
+  AlertTriangle,
+} from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { COMPANY } from "@/lib/site-data";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -22,9 +32,9 @@ export const Route = createFileRoute("/contact")({
         property: "og:description",
         content: "Get in touch — phone, WhatsApp, email or enquiry form.",
       },
-      { property: "og:url", content: "/contact" },
+      { property: "og:url", content: absoluteUrl("/contact") },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/contact") }],
   }),
   component: Contact,
 });
@@ -39,8 +49,23 @@ const schema = z.object({
 });
 type FormData = z.infer<typeof schema>;
 
+/** Plain-text summary of an enquiry, used for the WhatsApp/email fallback. */
+function enquiryText(data: FormData): string {
+  return [
+    `Enquiry from ${data.name}${data.company ? ` (${data.company})` : ""}`,
+    `Phone: ${data.phone}`,
+    `Email: ${data.email}`,
+    `Requirement: ${data.requirement}`,
+    "",
+    data.message,
+  ].join("\n");
+}
+
+type SendFailure = { reason: "not-configured" | "failed"; data: FormData };
+
 function Contact() {
   const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<SendFailure | null>(null);
   const {
     register,
     handleSubmit,
@@ -48,36 +73,33 @@ function Contact() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
+  // Only tell the visitor their enquiry was received when Formspree
+  // actually accepted it. Otherwise keep what they typed and offer
+  // WhatsApp/email with the enquiry pre-filled, so no lead is lost.
   const onSubmit = async (data: FormData) => {
+    setFailure(null);
+    const endpointId = import.meta.env.VITE_FORMSPREE_ID || "";
+    if (!endpointId) {
+      setFailure({ reason: "not-configured", data });
+      return;
+    }
     try {
-      const endpointId = import.meta.env.VITE_FORMSPREE_ID || "";
-      if (endpointId) {
-        const response = await fetch(`https://formspree.io/f/${endpointId}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        });
-        if (response.ok) {
-          setSent(true);
-          reset();
-          setTimeout(() => setSent(false), 6000);
-        } else {
-          console.error("Form submission failed");
-          setSent(true);
-          reset();
-          setTimeout(() => setSent(false), 6000);
-        }
-      } else {
-        // Demo mode fallback
-        setSent(true);
-        reset();
-        setTimeout(() => setSent(false), 6000);
+      const response = await fetch(`https://formspree.io/f/${endpointId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        console.error(`Enquiry form: Formspree returned ${response.status}`);
+        setFailure({ reason: "failed", data });
+        return;
       }
-    } catch (e) {
-      console.error(e);
       setSent(true);
       reset();
       setTimeout(() => setSent(false), 6000);
+    } catch (e) {
+      console.error("Enquiry form: network error", e);
+      setFailure({ reason: "failed", data });
     }
   };
 
@@ -218,6 +240,46 @@ function Contact() {
                 </div>
               </form>
 
+              {failure && (
+                <div
+                  role="alert"
+                  className="mt-6 border border-destructive/40 bg-destructive/5 p-5 text-sm"
+                >
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
+                    <div>
+                      <p className="font-semibold text-foreground">
+                        {failure.reason === "not-configured"
+                          ? "Online enquiries aren't available right now."
+                          : "Your enquiry could not be sent."}
+                      </p>
+                      <p className="mt-1 text-muted-foreground">
+                        Please send it on WhatsApp or by email instead — your details are filled in
+                        for you.
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <a
+                          className="btn-primary"
+                          href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(enquiryText(failure.data))}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <MessageCircle className="h-4 w-4" /> Send on WhatsApp
+                        </a>
+                        <a
+                          className="btn-primary"
+                          href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(
+                            `Enquiry: ${failure.data.requirement}`,
+                          )}&body=${encodeURIComponent(enquiryText(failure.data))}`}
+                        >
+                          <Mail className="h-4 w-4" /> Send by email
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <AnimatePresence>
                 {sent && (
                   <motion.div
@@ -237,9 +299,7 @@ function Contact() {
                       </motion.div>
                       <h4 className="display-md mt-6">Enquiry Received</h4>
                       <p className="mt-3 text-muted-foreground max-w-sm">
-                        {import.meta.env.VITE_FORMSPREE_ID
-                          ? "Thank you. Our sales desk will respond within one business day."
-                          : "Thank you. Your enquiry has been recorded in demo mode. The team will contact you soon."}
+                        Thank you. Our sales desk will respond within one business day.
                       </p>
                     </div>
                   </motion.div>
