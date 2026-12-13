@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
-import facility from "@/assets/facility.jpg";
-import worker from "@/assets/worker.jpg";
-import logs from "@/assets/logs.jpg";
+import facility from "@/assets/facility.webp";
+import worker from "@/assets/worker.webp";
+import logs from "@/assets/logs.webp";
 import { COMPANY } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/seo";
 
