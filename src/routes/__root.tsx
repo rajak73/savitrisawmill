@@ -14,6 +14,25 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { FloatingActions, ScrollProgress } from "@/components/site/FloatingActions";
+import { COMPANY } from "@/lib/site-data";
+import { GA_MEASUREMENT_ID, OG_IMAGE_URL, localBusinessJsonLd } from "@/lib/seo";
+
+/** Structured data and optional analytics, both switched on by env vars (see .env.example). */
+function rootScripts() {
+  const scripts: Array<{ type?: string; src?: string; async?: boolean; children?: string }> = [];
+  const business = localBusinessJsonLd(COMPANY);
+  if (business) scripts.push({ type: "application/ld+json", children: business });
+  if (GA_MEASUREMENT_ID) {
+    scripts.push({
+      src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`,
+      async: true,
+    });
+    scripts.push({
+      children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`,
+    });
+  }
+  return scripts;
+}
 
 function NotFoundComponent() {
   return (
@@ -94,16 +113,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Premium timber processing for construction, furniture and industrial applications. Bulk supply, custom cutting and pan-India delivery.",
       },
-      {
-        property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/8f0825ab-1c89-4c7c-a3a1-ce43b9e1750d/id-preview-e69300ef--21383a2d-f6c8-4023-8ea3-127a7dc6ad1a.lovable.app-1782396548471.png",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/8f0825ab-1c89-4c7c-a3a1-ce43b9e1750d/id-preview-e69300ef--21383a2d-f6c8-4023-8ea3-127a7dc6ad1a.lovable.app-1782396548471.png",
-      },
+      { property: "og:image", content: OG_IMAGE_URL },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Savitri Saw Mill timber processing floor" },
+      { property: "og:locale", content: "en_IN" },
+      { name: "twitter:image", content: OG_IMAGE_URL },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -114,6 +129,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap",
       },
     ],
+    scripts: rootScripts(),
   }),
   shellComponent: RootShell,
   component: RootComponent,
