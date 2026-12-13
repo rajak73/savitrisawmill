@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { SERVICES, FAQS } from "@/lib/site-data";
-import sawblade from "@/assets/sawblade.jpg";
+import sawblade from "@/assets/sawblade.webp";
 import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
