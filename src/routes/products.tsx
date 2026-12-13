@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Search, ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { PRODUCTS } from "@/lib/site-data";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
@@ -18,9 +19,9 @@ export const Route = createFileRoute("/products")({
         property: "og:description",
         content: "Premium timber, beams, planks and custom-cut profiles for B2B clients.",
       },
-      { property: "og:url", content: "/products" },
+      { property: "og:url", content: absoluteUrl("/products") },
     ],
-    links: [{ rel: "canonical", href: "/products" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/products") }],
   }),
   component: Products,
 });

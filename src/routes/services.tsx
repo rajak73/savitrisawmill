@@ -13,6 +13,7 @@ import {
 import { Reveal } from "@/components/site/Reveal";
 import { SERVICES, FAQS } from "@/lib/site-data";
 import sawblade from "@/assets/sawblade.jpg";
+import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -29,9 +30,9 @@ export const Route = createFileRoute("/services")({
         content:
           "Custom wood cutting, bulk timber supply, precision milling and industrial processing.",
       },
-      { property: "og:url", content: "/services" },
+      { property: "og:url", content: absoluteUrl("/services") },
     ],
-    links: [{ rel: "canonical", href: "/services" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/services") }],
   }),
   component: Services,
 });
