@@ -1,12 +1,12 @@
-import timberStack from "@/assets/timber-stack.jpg";
-import sawblade from "@/assets/sawblade.jpg";
-import worker from "@/assets/worker.jpg";
-import logs from "@/assets/logs.jpg";
-import beams from "@/assets/beams.jpg";
-import hardwood from "@/assets/hardwood.jpg";
-import softwood from "@/assets/softwood.jpg";
-import customCut from "@/assets/custom-cut.jpg";
-import facility from "@/assets/facility.jpg";
+import timberStack from "@/assets/timber-stack.webp";
+import sawblade from "@/assets/sawblade.webp";
+import worker from "@/assets/worker.webp";
+import logs from "@/assets/logs.webp";
+import beams from "@/assets/beams.webp";
+import hardwood from "@/assets/hardwood.webp";
+import softwood from "@/assets/softwood.webp";
+import customCut from "@/assets/custom-cut.webp";
+import facility from "@/assets/facility.webp";
 
 export const COMPANY = {
   name: "Savitri Saw Mill",

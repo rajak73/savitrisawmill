@@ -17,7 +17,7 @@ import {
   Landmark,
   Quote,
 } from "lucide-react";
-import heroImg from "@/assets/hero-sawmill.jpg";
+import heroImg from "@/assets/hero-sawmill.webp";
 import { Reveal, Counter } from "@/components/site/Reveal";
 import {
   COMPANY,
@@ -29,8 +29,8 @@ import {
   INDUSTRIES,
   TESTIMONIALS,
 } from "@/lib/site-data";
-import facility from "@/assets/facility.jpg";
-import worker from "@/assets/worker.jpg";
+import facility from "@/assets/facility.webp";
+import worker from "@/assets/worker.webp";
 import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -69,6 +69,7 @@ function Home() {
             alt="Industrial sawmill interior"
             width={1920}
             height={1280}
+            fetchPriority="high"
             className="h-full w-full object-cover opacity-60"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/70 to-primary/20" />
