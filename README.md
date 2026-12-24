@@ -9,7 +9,7 @@ This project is built with a cutting-edge frontend stack to ensure optimal perfo
 - **Framework:** [TanStack Start](https://tanstack.com/start) - A full-stack React framework.
 - **UI Library:** [React 19](https://react.dev/)
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com/) - Utility-first CSS framework for rapid UI development.
-- **Components:** [shadcn/ui](https://ui.shadcn.com/) & Radix UI - Accessible and customizable UI components.
+- **Components:** Hand-written in `src/components/site`. Add [shadcn/ui](https://ui.shadcn.com/) pieces when a page needs one (`components.json` is set up).
 - **Icons:** [Lucide React](https://lucide.dev/)
 - **Animations:** [Framer Motion](https://www.framer.com/motion/)
 - **Forms & Validation:** React Hook Form + Zod
