@@ -8,17 +8,24 @@ import softwood from "@/assets/softwood.webp";
 import customCut from "@/assets/custom-cut.webp";
 import facility from "@/assets/facility.webp";
 
+// TODO(owner): phone, whatsapp, email and address look like template placeholders.
+// Put the mill's real details here; every page, link and the map read them from COMPANY.
 export const COMPANY = {
   name: "Savitri Saw Mill",
   short: "Savitri",
   tagline: "Quality Timber. Precision Cutting. Trusted Manufacturing.",
   established: 1987,
   phone: "+91 91234 56780",
-  whatsapp: "919123456780",
+  whatsapp: "919123456780", // country code + number, digits only
   email: "contact@savitrisawmill.in",
   address: "Plot No. 42, Timber Industrial Area, Jeedimetla, Hyderabad, Telangana 500055, India",
   hours: "Mon – Sat · 9:00 AM – 7:00 PM",
+  gstin: "", // shown in the footer once set
 };
+
+export const telHref = `tel:${COMPANY.phone.replace(/\s/g, "")}`;
+export const whatsappHref = (text: string) =>
+  `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export const NAV = [
   { to: "/", label: "Home" },

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { GALLERY } from "@/lib/site-data";
@@ -28,6 +27,13 @@ export const Route = createFileRoute("/gallery")({
 
 function Gallery() {
   const [active, setActive] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActive(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active]);
 
   return (
     <>
@@ -67,33 +73,29 @@ function Gallery() {
         </div>
       </section>
 
-      <AnimatePresence>
-        {active !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] bg-black/90 grid place-items-center p-4"
+      {active !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={GALLERY[active].alt}
+          className="fixed inset-0 z-[80] bg-black/90 grid place-items-center p-4 animate-in fade-in"
+          onClick={() => setActive(null)}
+        >
+          <button
+            className="absolute top-5 right-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
             onClick={() => setActive(null)}
+            aria-label="Close"
           >
-            <button
-              className="absolute top-5 right-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
-              onClick={() => setActive(null)}
-              aria-label="Close"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <motion.img
-              key={active}
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              src={GALLERY[active].src}
-              alt={GALLERY[active].alt}
-              className="max-h-[90vh] max-w-[95vw] object-contain"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            key={active}
+            src={GALLERY[active].src}
+            alt={GALLERY[active].alt}
+            className="max-h-[90vh] max-w-[95vw] object-contain animate-in fade-in zoom-in-95"
+          />
+        </div>
+      )}
     </>
   );
 }
