@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
   MapPin,
@@ -15,10 +14,13 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
-import { COMPANY } from "@/lib/site-data";
+import { COMPANY, PRODUCTS, telHref, whatsappHref } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
+  // ?product=<slug> pre-selects the requirement, e.g. from "Enquire Now" on /products.
+  validateSearch: (search: Record<string, unknown>): { product?: string } =>
+    typeof search.product === "string" ? { product: search.product } : {},
   head: () => ({
     meta: [
       { title: "Contact — Savitri Saw Mill | Request a Quote" },
@@ -64,6 +66,7 @@ function enquiryText(data: FormData): string {
 type SendFailure = { reason: "not-configured" | "failed"; data: FormData };
 
 function Contact() {
+  const { product } = Route.useSearch();
   const [sent, setSent] = useState(false);
   const [failure, setFailure] = useState<SendFailure | null>(null);
   const {
@@ -71,7 +74,10 @@ function Contact() {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: { requirement: PRODUCTS.find((p) => p.slug === product)?.name ?? "" },
+  });
 
   // Only tell the visitor their enquiry was received when Formspree
   // actually accepted it. Otherwise keep what they typed and offer
@@ -129,12 +135,12 @@ function Contact() {
 
             <div className="mt-10 space-y-6">
               {[
-                { Icon: Phone, label: "Phone", value: COMPANY.phone, href: `tel:${COMPANY.phone}` },
+                { Icon: Phone, label: "Phone", value: COMPANY.phone, href: telHref },
                 {
                   Icon: MessageCircle,
                   label: "WhatsApp",
                   value: "Message us",
-                  href: `https://wa.me/${COMPANY.whatsapp}?text=Hello%20Savitri%20Saw%20Mill,%20I%20have%20an%20enquiry.`,
+                  href: whatsappHref("Hello Savitri Saw Mill, I have an enquiry."),
                 },
                 {
                   Icon: Mail,
@@ -204,16 +210,13 @@ function Contact() {
                   error={errors.requirement?.message}
                   className="md:col-span-2"
                 >
-                  <select {...register("requirement")} className="input" defaultValue="">
+                  <select {...register("requirement")} className="input">
                     <option value="" disabled>
                       Select a product / service
                     </option>
-                    <option>Timber Planks</option>
-                    <option>Structural Beams</option>
-                    <option>Custom Cutting</option>
-                    <option>Bulk Industrial Timber</option>
-                    <option>Hardwood</option>
-                    <option>Softwood</option>
+                    {PRODUCTS.map((p) => (
+                      <option key={p.slug}>{p.name}</option>
+                    ))}
                     <option>Other</option>
                   </select>
                 </Field>
@@ -260,7 +263,7 @@ function Contact() {
                       <div className="mt-4 flex flex-wrap gap-3">
                         <a
                           className="btn-primary"
-                          href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(enquiryText(failure.data))}`}
+                          href={whatsappHref(enquiryText(failure.data))}
                           target="_blank"
                           rel="noreferrer"
                         >
@@ -280,31 +283,22 @@ function Contact() {
                 </div>
               )}
 
-              <AnimatePresence>
-                {sent && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute inset-0 grid place-items-center bg-card/95 backdrop-blur-sm"
-                  >
-                    <div className="text-center">
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                        className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-white"
-                      >
-                        <Check className="h-8 w-8" />
-                      </motion.div>
-                      <h4 className="display-md mt-6">Enquiry Received</h4>
-                      <p className="mt-3 text-muted-foreground max-w-sm">
-                        Thank you. Our sales desk will respond within one business day.
-                      </p>
+              {sent && (
+                <div
+                  role="status"
+                  className="absolute inset-0 grid place-items-center bg-card/95 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-2"
+                >
+                  <div className="text-center">
+                    <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-white animate-in zoom-in-50 duration-500">
+                      <Check className="h-8 w-8" />
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    <h4 className="display-md mt-6">Enquiry Received</h4>
+                    <p className="mt-3 text-muted-foreground max-w-sm">
+                      Thank you. Our sales desk will respond within one business day.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </Reveal>
         </div>
@@ -315,7 +309,7 @@ function Contact() {
           <div className="overflow-hidden border border-border">
             <iframe
               title="Map"
-              src="https://www.google.com/maps?q=Jeedimetla+Hyderabad+Telangana+India&output=embed"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(COMPANY.address)}&output=embed`}
               width="100%"
               height="450"
               loading="lazy"
@@ -325,21 +319,6 @@ function Contact() {
           </div>
         </div>
       </section>
-
-      <style>{`
-        .input {
-          width: 100%;
-          background: var(--color-background);
-          border: 1px solid var(--color-border);
-          padding: 0.85rem 1rem;
-          font-size: 0.9rem;
-          font-family: var(--font-sans);
-          color: var(--color-foreground);
-          border-radius: var(--radius-sm);
-          transition: border-color .2s;
-        }
-        .input:focus { outline: none; border-color: var(--color-highlight); }
-      `}</style>
     </>
   );
 }

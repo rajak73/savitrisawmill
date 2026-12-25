@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUp, MessageCircle } from "lucide-react";
-import { COMPANY } from "@/lib/site-data";
+import { whatsappHref } from "@/lib/site-data";
 
+/** Thin reading-progress bar; animated by CSS (see .scroll-progress in styles.css). */
 export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 });
-  return (
-    <motion.div
-      style={{ scaleX }}
-      className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-highlight"
-    />
-  );
+  return <div className="scroll-progress fixed inset-x-0 top-0 z-[60] h-[2px] bg-highlight" />;
 }
 
 export function FloatingActions() {
@@ -35,7 +28,7 @@ export function FloatingActions() {
         </button>
       )}
       <a
-        href={`https://wa.me/${COMPANY.whatsapp}?text=Hi%20Savitri%20Saw%20Mill%2C%20I%20would%20like%20a%20quote.`}
+        href={whatsappHref("Hi Savitri Saw Mill, I would like a quote.")}
         target="_blank"
         rel="noreferrer"
         aria-label="WhatsApp"

@@ -280,3 +280,50 @@
     transform: translateX(4px);
   }
 }
+
+@layer components {
+  .input {
+    width: 100%;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-highlight);
+  }
+}
+
+/* Scroll reveal, driven by <Reveal>. */
+.reveal {
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Reading-progress bar. Browsers without scroll timelines simply don't show it. */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: left;
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}

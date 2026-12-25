@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight, MessageCircle } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
-import { PRODUCTS } from "@/lib/site-data";
+import { CftCalculator } from "@/components/site/CftCalculator";
+import { PRODUCTS, whatsappHref } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/products")({
@@ -142,15 +143,35 @@ function Products() {
                         ))}
                       </dl>
 
-                      <Link to="/contact" className="btn-primary mt-8">
-                        Enquire Now <ArrowRight className="h-4 w-4" />
-                      </Link>
+                      <div className="mt-8 flex flex-wrap gap-3">
+                        <Link to="/contact" search={{ product: p.slug }} className="btn-primary">
+                          Enquire Now <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        <a
+                          href={whatsappHref(
+                            `Hi Savitri Saw Mill, I'd like a quote for ${p.name}.`,
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-ghost-dark"
+                        >
+                          <MessageCircle className="h-4 w-4" /> Quote on WhatsApp
+                        </a>
+                      </div>
                     </div>
                   </article>
                 </Reveal>
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="pb-20 md:pb-24">
+        <div className="container-x">
+          <Reveal>
+            <CftCalculator />
+          </Reveal>
         </div>
       </section>
 
