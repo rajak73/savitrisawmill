@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, ArrowUpRight } from "lucide-react";
-import { COMPANY, NAV, PRODUCTS, SERVICES } from "@/lib/site-data";
+import { COMPANY, NAV, PRODUCTS, SERVICES, telHref } from "@/lib/site-data";
 
 export function Footer() {
   return (
@@ -26,7 +26,7 @@ export function Footer() {
             </p>
             <div className="mt-8 space-y-3 text-sm">
               <a
-                href={`tel:${COMPANY.phone}`}
+                href={telHref}
                 className="flex items-center gap-3 text-primary-foreground/80 hover:text-white"
               >
                 <Phone className="h-4 w-4 text-highlight" /> {COMPANY.phone}
@@ -97,7 +97,7 @@ export function Footer() {
             <Link to="/privacy" className="hover:text-white">
               Privacy Policy
             </Link>
-            <span>GST · 27ABCDE1234F1Z5</span>
+            {COMPANY.gstin && <span>GSTIN · {COMPANY.gstin}</span>}
           </div>
         </div>
       </div>

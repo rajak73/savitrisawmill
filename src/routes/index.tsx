@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,7 +17,7 @@ import {
   Quote,
 } from "lucide-react";
 import heroImg from "@/assets/hero-sawmill.webp";
-import { Reveal, Counter } from "@/components/site/Reveal";
+import { Reveal } from "@/components/site/Reveal";
 import {
   COMPANY,
   STATS,
@@ -28,6 +27,7 @@ import {
   PROCESS,
   INDUSTRIES,
   TESTIMONIALS,
+  telHref,
 } from "@/lib/site-data";
 import facility from "@/assets/facility.webp";
 import worker from "@/assets/worker.webp";
@@ -77,12 +77,7 @@ function Home() {
         </div>
 
         <div className="relative z-10 container-x flex min-h-screen flex-col justify-end pb-16 pt-32 md:pb-24">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-4xl"
-          >
+          <div className="max-w-4xl animate-in fade-in slide-in-from-bottom-8 duration-900 motion-reduce:animate-none">
             <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.32em] text-white/70">
               <span className="h-px w-10 bg-highlight" />
               Est. {COMPANY.established} · Hyderabad, India
@@ -106,25 +101,21 @@ function Home() {
                 Request a Quote
               </Link>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.6 }}
-            className="mt-16 grid grid-cols-2 gap-6 border-t border-white/15 pt-8 md:grid-cols-4 md:gap-10"
-          >
+          <div className="mt-16 grid grid-cols-2 gap-6 border-t border-white/15 pt-8 md:grid-cols-4 md:gap-10">
             {STATS.map((s) => (
               <div key={s.label}>
                 <div className="font-display text-3xl md:text-4xl text-white">
-                  <Counter to={s.value} suffix={s.suffix} />
+                  {s.value.toLocaleString("en-IN")}
+                  {s.suffix}
                 </div>
                 <div className="mt-2 text-[10px] uppercase tracking-[0.22em] text-white/55">
                   {s.label}
                 </div>
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -408,7 +399,7 @@ function Home() {
               <Link to="/contact" className="btn-primary">
                 Request a Quote <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={`tel:${COMPANY.phone}`} className="btn-ghost-light">
+              <a href={telHref} className="btn-ghost-light">
                 Call {COMPANY.phone}
               </a>
             </div>
