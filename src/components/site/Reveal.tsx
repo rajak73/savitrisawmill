@@ -1,62 +1,45 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, type MotionProps } from "framer-motion";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
+/**
+ * Fades its children in as they scroll into view. The server-rendered HTML is
+ * always visible: only blocks still below the fold are hidden, after hydration.
+ */
 export function Reveal({
   children,
   delay = 0,
-  y = 24,
-  className,
-  ...rest
-}: { children: ReactNode; delay?: number; y?: number; className?: string } & MotionProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay }}
-      className={className}
-      {...rest}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
-  const [v, setV] = useState(0);
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const started = useRef(false);
+  className = "",
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!ref.current) return;
+    const el = ref.current;
+    if (!el || el.getBoundingClientRect().top < window.innerHeight) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    el.classList.add("reveal-hidden");
     const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting && !started.current) {
-            started.current = true;
-            const start = performance.now();
-            const dur = 1600;
-            const tick = (now: number) => {
-              const p = Math.min(1, (now - start) / dur);
-              const eased = 1 - Math.pow(1 - p, 3);
-              setV(Math.round(to * eased));
-              if (p < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          }
-        });
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.classList.remove("reveal-hidden");
+        io.disconnect();
       },
-      { threshold: 0.3 },
+      { rootMargin: "0px 0px -80px" },
     );
-    io.observe(ref.current);
+    io.observe(el);
     return () => io.disconnect();
-  }, [to]);
+  }, []);
 
   return (
-    <span ref={ref}>
-      {v.toLocaleString()}
-      {suffix}
-    </span>
+    <div
+      ref={ref}
+      className={`reveal ${className}`}
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
+    >
+      {children}
+    </div>
   );
 }
